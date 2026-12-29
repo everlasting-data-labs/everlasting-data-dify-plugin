@@ -1,0 +1,10 @@
+.git/
+.gitignore
+.difyignore
+.venv/
+.env
+.pytest_cache/
+__pycache__/
+*.pyc
+*.difypkg
+tests/

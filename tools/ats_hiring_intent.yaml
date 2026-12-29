@@ -1,0 +1,103 @@
+identity:
+  name: ats_hiring_intent
+  author: everlasting-data-labs
+  label:
+    en_US: ATS Jobs & Hiring Intent
+description:
+  human:
+    en_US: Query live Greenhouse, Lever, and Ashby career boards, auto-detect company ATS platforms, and compute B2B hiring-velocity signals (0-100).
+  llm: Fetch live job postings across Greenhouse, Lever, and Ashby, auto-detect which ATS a company uses, or compute B2B hiring-velocity scores (0-100), hiring surge flags, remote ratios, and tech stack demand. Supports fast Standby REST actions and synchronous Apify Batch runs.
+parameters:
+  - name: action
+    type: select
+    required: true
+    default: search_jobs
+    label:
+      en_US: Action
+    human_description:
+      en_US: Operation to run against the ATS Hiring Intent service.
+    llm_description: "Choose one: 'search_jobs' (search live job openings), 'hiring_signals' (compute company hiring velocity 0-100 & surge signals), 'detect_ats' (auto-detect Greenhouse/Ashby/Lever boards from domains/slugs), 'curated' (list 26 built-in curated tech boards), or 'batch_sync' (synchronous Apify dataset run)."
+    form: llm
+    options:
+      - value: search_jobs
+        label:
+          en_US: Search Live ATS Jobs
+      - value: hiring_signals
+        label:
+          en_US: Company Hiring-Intent Signals
+      - value: detect_ats
+        label:
+          en_US: Auto-Detect Company ATS
+      - value: curated
+        label:
+          en_US: List Curated ATS Boards
+      - value: batch_sync
+        label:
+          en_US: Apify Batch Sync Dataset Run
+  - name: companies
+    type: string
+    required: false
+    label:
+      en_US: Companies / ATS Boards
+    human_description:
+      en_US: Comma-separated ATS boards or domains (e.g. greenhouse:vercel,ashby:linear,lever:outreach,stripe.com).
+    llm_description: Comma-separated ATS boards, career URLs, company slugs, or domains (e.g. 'greenhouse:vercel,ashby:linear,stripe.com'). Required for hiring_signals and detect_ats.
+    form: llm
+  - name: preset
+    type: select
+    required: false
+    default: none
+    label:
+      en_US: Curated Preset
+    human_description:
+      en_US: Optional curated pack of live-verified high-growth tech boards.
+    llm_description: "Optional built-in board preset: none, ai_leaders, dev_tools, fintech, or all_curated."
+    form: llm
+    options:
+      - value: none
+        label:
+          en_US: None
+      - value: ai_leaders
+        label:
+          en_US: AI Leaders
+      - value: dev_tools
+        label:
+          en_US: Developer Tools
+      - value: fintech
+        label:
+          en_US: Fintech
+      - value: all_curated
+        label:
+          en_US: All Curated (26 Companies)
+  - name: keyword
+    type: string
+    required: false
+    label:
+      en_US: Keyword Filter
+    human_description:
+      en_US: Optional keyword filter for job titles/descriptions (e.g. engineer, ai, revops).
+    llm_description: Optional case-insensitive keyword filter for search_jobs or batch_sync.
+    form: llm
+  - name: remote_only
+    type: boolean
+    required: false
+    default: false
+    label:
+      en_US: Remote Only
+    human_description:
+      en_US: Return only remote roles.
+    llm_description: Set true to return only remote positions.
+    form: llm
+  - name: limit
+    type: number
+    required: false
+    default: 25
+    label:
+      en_US: Max Results
+    human_description:
+      en_US: Maximum number of job postings to return (1-200).
+    llm_description: Max normalized jobs to return (1-200, default 25).
+    form: llm
+extra:
+  python:
+    source: tools/ats_hiring_intent.py

@@ -1,0 +1,33 @@
+identity:
+  author: everlasting-data-labs
+  name: everlasting_data_mcp_suite
+  label:
+    en_US: Live Web & Market Intelligence Suite
+  description:
+    en_US: Five real-time pure-HTTP intelligence tools (website contacts & Schema.org JSON-LD, iOS App Store reviews & pain points, domain tech-stack/RDAP/DNS/SSL, PDF to LLM Markdown & tables, and ATS hiring intent) hosted on Apify.
+  icon: icon.svg
+  icon_dark: icon-dark.svg
+  tags:
+    - business
+    - productivity
+    - utilities
+credentials_for_provider:
+  apify_api_token:
+    type: secret-input
+    required: true
+    label:
+      en_US: Apify API Token
+    placeholder:
+      en_US: Paste your Apify API token
+    help:
+      en_US: Get your API token from Apify Console (Settings -> API & Integrations). Usage bills directly to your Apify account.
+    url: https://console.apify.com/settings/integrations
+tools:
+  - tools/website_contact_schema.yaml
+  - tools/appstore_reviews.yaml
+  - tools/domain_techstack_rdap.yaml
+  - tools/pdf_to_markdown_tables.yaml
+  - tools/ats_hiring_intent.yaml
+extra:
+  python:
+    source: provider/everlasting_data_mcp_suite.py

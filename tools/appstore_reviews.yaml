@@ -1,0 +1,88 @@
+identity:
+  name: appstore_reviews
+  author: everlasting-data-labs
+  label:
+    en_US: iOS App Store Reviews & Pain-Point Analyzer
+description:
+  human:
+    en_US: Search iOS App Store apps, fetch multi-country reviews across 175+ storefronts, and extract 5-star histograms and structured bug/churn pain points.
+  llm: Search Apple iOS App Store apps, pull multi-country user reviews enriched with sentiment and urgency scores, or generate structured pain-point teardown reports with exact 5-star histograms and post-update regression alerts.
+parameters:
+  - name: action
+    type: select
+    required: true
+    default: pain_points
+    label:
+      en_US: Action
+    human_description:
+      en_US: Operation to run against the iOS App Store Reviews service.
+    llm_description: "Choose one: 'search' (find iOS App Store IDs & metadata), 'reviews' (fetch enriched multi-country reviews), 'pain_points' (extract 5-star histograms, bug clusters, and churn alerts), or 'batch_sync' (synchronous Apify dataset run)."
+    form: llm
+    options:
+      - value: search
+        label:
+          en_US: Search iOS Apps
+      - value: reviews
+        label:
+          en_US: Fetch Enriched Multi-Country Reviews
+      - value: pain_points
+        label:
+          en_US: Extract Pain Points & 5-Star Histogram
+      - value: batch_sync
+        label:
+          en_US: Apify Batch Sync Dataset Run
+  - name: query_or_apps
+    type: string
+    required: true
+    label:
+      en_US: Search Term or App IDs
+    human_description:
+      en_US: Search term (for search action, e.g. Notion) OR comma-separated App Store IDs, URLs, bundle IDs, or names (e.g. 1232780281,6448311069).
+    llm_description: App search keyword when action='search', or comma-separated App Store IDs / apps.apple.com URLs / bundle IDs / app names for reviews, pain_points, or batch_sync.
+    form: llm
+  - name: countries
+    type: string
+    required: false
+    default: us
+    label:
+      en_US: Storefront Countries
+    human_description:
+      en_US: Comma-separated ISO-2 Apple storefront codes (e.g. us,gb,jp,de).
+    llm_description: Comma-separated two-letter Apple storefront country codes (default 'us').
+    form: llm
+  - name: sort_by
+    type: select
+    required: false
+    default: mostRecent
+    label:
+      en_US: Sort Order
+    human_description:
+      en_US: Native App Store review sort order.
+    llm_description: Review sort order (mostRecent, mostHelpful, mostCritical, mostFavorable).
+    form: llm
+    options:
+      - value: mostRecent
+        label:
+          en_US: Most Recent
+      - value: mostHelpful
+        label:
+          en_US: Most Helpful
+      - value: mostCritical
+        label:
+          en_US: Most Critical
+      - value: mostFavorable
+        label:
+          en_US: Most Favorable
+  - name: limit
+    type: number
+    required: false
+    default: 30
+    label:
+      en_US: Sample Size / Limit
+    human_description:
+      en_US: Max apps (search), max reviews per storefront (reviews), or sample size per country (pain_points).
+    llm_description: Max apps or review sample size (default 30).
+    form: llm
+extra:
+  python:
+    source: tools/appstore_reviews.py

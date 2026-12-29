@@ -1,0 +1,55 @@
+identity:
+  name: website_contact_schema
+  author: everlasting-data-labs
+  label:
+    en_US: Website Contact Info, Socials & Schema.org JSON-LD
+description:
+  human:
+    en_US: Extract role-classified public business emails, phones, canonical social profiles, Schema.org JSON-LD entities, OpenGraph metadata, and B2B CTA links.
+  llm: Crawl public business websites (homepage + /contact, /about, /team, /legal subpages with SSRF and robots.txt guards) to extract role-classified business emails, public phones, canonical social links, flattened Schema.org JSON-LD entities, OpenGraph metadata, and B2B CTAs.
+parameters:
+  - name: action
+    type: select
+    required: true
+    default: contacts
+    label:
+      en_US: Action
+    human_description:
+      en_US: Operation to run against the Website Contact & Schema.org JSON-LD service.
+    llm_description: "Choose one: 'contacts' (extract role-classified business emails, phones, socials, Schema.org & CTAs from one site), 'schema' (fast Schema.org JSON-LD & OpenGraph extraction from a single URL), 'enrich' (concurrently enrich up to 15 websites via Standby GET /api/enrich), or 'batch_sync' (synchronous Apify dataset run)."
+    form: llm
+    options:
+      - value: contacts
+        label:
+          en_US: Extract Website Contacts, Socials & CTAs
+      - value: schema
+        label:
+          en_US: Extract Schema.org JSON-LD & OpenGraph
+      - value: enrich
+        label:
+          en_US: Batch Enrich Websites (Up to 15)
+      - value: batch_sync
+        label:
+          en_US: Apify Batch Sync Dataset Run
+  - name: urls
+    type: string
+    required: true
+    label:
+      en_US: Website Domain(s) or URL(s)
+    human_description:
+      en_US: Single domain/URL for contacts/schema (e.g. apify.com) OR comma-separated domains/URLs for enrich/batch_sync (e.g. stripe.com,apify.com,linear.app).
+    llm_description: One domain/URL (contacts/schema) or comma-separated domains/URLs (enrich/batch_sync).
+    form: llm
+  - name: max_subpages
+    type: number
+    required: false
+    default: 2
+    label:
+      en_US: Max Depth-1 Subpages
+    human_description:
+      en_US: Depth-1 /contact, /about, /team, /legal subpages to crawl per domain (0-6).
+    llm_description: Max depth-1 contact/about/legal subpages crawled per domain (0-6, default 2).
+    form: llm
+extra:
+  python:
+    source: tools/website_contact_schema.py

@@ -1,0 +1,75 @@
+identity:
+  name: domain_techstack_rdap
+  author: everlasting-data-labs
+  label:
+    en_US: Domain Tech-Stack, RDAP, DNS & SSL Intelligence
+description:
+  human:
+    en_US: Enrich domains with 80+ web technology fingerprints, authoritative IANA RDAP registration/age (1,205+ TLDs), DNS/MX/SPF/DMARC/SaaS TXT, and live TLS/SSL audits.
+  llm: Inspect single or multiple domains for technographics (WordPress, Shopify, Next.js, Cloudflare, Stripe, HubSpot), authoritative IANA RDAP registrar & age, DNS email security (SPF/DMARC/MX/SaaS TXT tokens), and live TLS certificate health.
+parameters:
+  - name: action
+    type: select
+    required: true
+    default: analyze
+    label:
+      en_US: Action
+    human_description:
+      en_US: Operation to run against the Domain Tech-Stack & RDAP service.
+    llm_description: "Choose one: 'analyze' (deep 4-layer audit of a single domain), 'rdap' (fast authoritative RDAP + DNS for up to 20 domains without HTML fetch), 'enrich' (concurrent batch enrichment of up to 25 domains), or 'batch_sync' (synchronous Apify dataset run)."
+    form: llm
+    options:
+      - value: analyze
+        label:
+          en_US: Analyze Single Domain (4 Layers)
+      - value: rdap
+        label:
+          en_US: Fast Authoritative RDAP + DNS Lookup
+      - value: enrich
+        label:
+          en_US: Batch Enrich Domains (Up to 25)
+      - value: batch_sync
+        label:
+          en_US: Apify Batch Sync Dataset Run
+  - name: domains
+    type: string
+    required: true
+    label:
+      en_US: Domain(s)
+    human_description:
+      en_US: Single domain for analyze (e.g. stripe.com) OR comma-separated domains for rdap/enrich/batch_sync (e.g. stripe.com,linear.app,shopify.com).
+    llm_description: One domain (for analyze) or comma-separated domains/URLs (for rdap, enrich, batch_sync).
+    form: llm
+  - name: include_rdap
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include RDAP
+    human_description:
+      en_US: Include authoritative IANA RDAP registration & age lookup.
+    llm_description: Set true to include authoritative RDAP lookup.
+    form: llm
+  - name: include_dns
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include DNS & Email Security
+    human_description:
+      en_US: Include MX, NS, SPF, DMARC, and SaaS TXT records.
+    llm_description: Set true to include DNS & SPF/DMARC resolution.
+    form: llm
+  - name: include_tls
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include TLS/SSL Audit
+    human_description:
+      en_US: Include live port-443 TLS certificate inspection.
+    llm_description: Set true to include live TLS/SSL certificate audit.
+    form: llm
+extra:
+  python:
+    source: tools/domain_techstack_rdap.py

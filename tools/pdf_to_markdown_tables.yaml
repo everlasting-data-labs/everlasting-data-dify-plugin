@@ -1,0 +1,75 @@
+identity:
+  name: pdf_to_markdown_tables
+  author: everlasting-data-labs
+  label:
+    en_US: PDF to LLM Markdown, Tables & RAG Chunks
+description:
+  human:
+    en_US: Convert public PDF URLs into clean layout-aware LLM Markdown, structured tables (JSON/Markdown/CSV), inferred headings, and overlapping RAG chunks.
+  llm: Download and convert one or more public HTTP/HTTPS PDF URLs into clean LLM-ready Markdown, structured tables (headers, row objects, Markdown, CSV), document metadata, and RAG chunks using pure Node.js with SSRF protection.
+parameters:
+  - name: action
+    type: select
+    required: true
+    default: convert
+    label:
+      en_US: Action
+    human_description:
+      en_US: Operation to run against the PDF to Markdown & Tables service.
+    llm_description: "Choose one: 'convert' (convert one public PDF URL into Markdown, tables & RAG chunks), 'tables' (extract structured tables only), 'batch' (convert up to 10 PDF URLs concurrently via Standby POST /api/batch), or 'batch_sync' (synchronous Apify dataset run)."
+    form: llm
+    options:
+      - value: convert
+        label:
+          en_US: Convert PDF URL to Markdown & RAG Chunks
+      - value: tables
+        label:
+          en_US: Extract Structured PDF Tables
+      - value: batch
+        label:
+          en_US: Batch Convert PDF URLs (Standby)
+      - value: batch_sync
+        label:
+          en_US: Apify Batch Sync Dataset Run
+  - name: urls
+    type: string
+    required: true
+    label:
+      en_US: Public PDF URL(s)
+    human_description:
+      en_US: Single public PDF URL for convert/tables (e.g. https://arxiv.org/pdf/1706.03762) OR comma-separated PDF URLs for batch/batch_sync.
+    llm_description: One public HTTP/HTTPS PDF URL (convert/tables) or comma-separated PDF URLs (batch/batch_sync, max 10).
+    form: llm
+  - name: max_pages
+    type: number
+    required: false
+    default: 15
+    label:
+      en_US: Max Pages Per PDF
+    human_description:
+      en_US: Maximum number of pages to parse per PDF (1-150).
+    llm_description: Max pages parsed per PDF (1-150, default 15).
+    form: llm
+  - name: extract_tables
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Extract Tables
+    human_description:
+      en_US: Detect column-aligned tables and emit JSON/Markdown/CSV.
+    llm_description: Set true to extract structured tables.
+    form: llm
+  - name: generate_chunks
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Generate RAG Chunks
+    human_description:
+      en_US: Split Markdown into overlapping RAG chunks with heading breadcrumbs.
+    llm_description: Set true to return overlapping RAG chunks.
+    form: llm
+extra:
+  python:
+    source: tools/pdf_to_markdown_tables.py
