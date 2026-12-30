@@ -6,7 +6,7 @@
 
 When you authorize the plugin or invoke a tool, the plugin transmits only:
 - Your **Apify API token** in the HTTP `Authorization: Bearer` header solely to authenticate requests with Apify.
-- The **explicit tool parameters** you provide in your Dify workflow or agent prompt (such as company slugs, public domains, App Store IDs, market keywords, or public PDF URLs).
+- The **explicit tool parameters** you provide in your Dify workflow or agent prompt (such as company ATS slugs, public domains, Apple App Store / Google Play IDs, review keywords, or public PDF URLs).
 
 The plugin does **not** collect personal data, telemetry, analytics, or usage profiles, and does **not** send data to any third-party service other than Apify (`*.apify.actor` and `api.apify.com`).
 

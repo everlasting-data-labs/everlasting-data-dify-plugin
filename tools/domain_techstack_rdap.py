@@ -15,6 +15,8 @@ class DomainTechstackRdapTool(Tool):
         include_rdap = parse_bool(tool_parameters.get("include_rdap"), default=True)
         include_dns = parse_bool(tool_parameters.get("include_dns"), default=True)
         include_tls = parse_bool(tool_parameters.get("include_tls"), default=True)
+        include_http_techstack = parse_bool(tool_parameters.get("include_http_techstack"), default=True)
+        include_ai_readiness = parse_bool(tool_parameters.get("include_ai_readiness"), default=True)
 
         domains_list = parse_csv(domains_raw)
         if not domains_list:
@@ -29,10 +31,11 @@ class DomainTechstackRdapTool(Tool):
                     "includeRdap": str(include_rdap).lower(),
                     "includeDns": str(include_dns).lower(),
                     "includeTls": str(include_tls).lower(),
-                    "includeHttpTechStack": "true",
+                    "includeHttpTechStack": str(include_http_techstack).lower(),
+                    "includeAiReadiness": str(include_ai_readiness).lower(),
                 },
             )
-            label = f"Domain 4-Layer Intelligence ({domains_list[0]})"
+            label = f"Domain 5-Layer Intelligence & AI-Crawler Audit ({domains_list[0]})"
         elif action == "rdap":
             result = client.standby_get(
                 "domain",
@@ -50,17 +53,21 @@ class DomainTechstackRdapTool(Tool):
                 params={
                     "domains": ",".join(domains_list[:25]),
                     "includeRdap": str(include_rdap).lower(),
+                    "includeDns": str(include_dns).lower(),
                     "includeTls": str(include_tls).lower(),
+                    "includeHttpTechStack": str(include_http_techstack).lower(),
+                    "includeAiReadiness": str(include_ai_readiness).lower(),
                 },
             )
-            label = "Batch Domain Technographics Enrichment"
+            label = "Batch Domain Technographics, AI-Crawler & Security Enrichment"
         elif action == "batch_sync":
             actor_input = {
                 "domains": domains_list[:25],
                 "includeRdap": include_rdap,
                 "includeDns": include_dns,
                 "includeTls": include_tls,
-                "includeHttpTechStack": True,
+                "includeHttpTechStack": include_http_techstack,
+                "includeAiReadiness": include_ai_readiness,
                 "maxDomains": min(len(domains_list), 25),
                 "concurrency": 5,
             }

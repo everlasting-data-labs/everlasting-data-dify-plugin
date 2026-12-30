@@ -4,7 +4,7 @@ from typing import Any
 from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
-from client import ApifyIntelligenceClient, parse_csv, parse_int
+from client import ApifyIntelligenceClient, parse_bool, parse_csv, parse_int
 
 
 class WebsiteContactSchemaTool(Tool):
@@ -12,7 +12,10 @@ class WebsiteContactSchemaTool(Tool):
         client = ApifyIntelligenceClient(str(self.runtime.credentials.get("apify_api_token") or ""))
         action = str(tool_parameters.get("action") or "contacts").strip()
         urls_raw = str(tool_parameters.get("urls") or "").strip()
-        max_subpages = parse_int(tool_parameters.get("max_subpages"), default=2, min_val=0, max_val=6)
+        max_subpages = parse_int(tool_parameters.get("max_subpages"), default=3, min_val=0, max_val=14)
+        check_llms_txt = parse_bool(tool_parameters.get("check_llms_txt"), default=True)
+        include_raw_jsonld = parse_bool(tool_parameters.get("include_raw_jsonld"), default=True)
+        respect_robots_txt = parse_bool(tool_parameters.get("respect_robots_txt"), default=True)
 
         targets = parse_csv(urls_raw)
         if not targets:
@@ -24,7 +27,7 @@ class WebsiteContactSchemaTool(Tool):
                 "/api/contacts",
                 params={"url": targets[0], "maxSubpages": max_subpages},
             )
-            label = f"Website Contacts, Socials & Schema.org ({targets[0]})"
+            label = f"Website Contacts, Cloudflare Emails, /llms.txt & CRM Fields ({targets[0]})"
         elif action == "schema":
             result = client.standby_get(
                 "contacts",
@@ -38,13 +41,14 @@ class WebsiteContactSchemaTool(Tool):
                 "/api/enrich",
                 params={"urls": ",".join(targets[:15]), "maxSubpages": max_subpages},
             )
-            label = "Batch Website Contact & Schema Enrichment"
+            label = "Batch Website Contact, /llms.txt & CRM Enrichment"
         elif action == "batch_sync":
             actor_input = {
                 "urls": targets[:25],
-                "maxSubpagesPerDomain": max_subpages,
-                "respectRobotsTxt": True,
-                "includeRawJsonLd": True,
+                "maxPagesPerSite": max_subpages + 1,
+                "respectRobotsTxt": respect_robots_txt,
+                "checkLlmsTxt": check_llms_txt,
+                "includeRawJsonLd": include_raw_jsonld,
                 "maxWebsites": min(len(targets), 25),
                 "concurrency": 4,
             }

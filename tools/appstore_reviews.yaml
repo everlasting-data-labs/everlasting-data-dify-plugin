@@ -2,11 +2,11 @@ identity:
   name: appstore_reviews
   author: everlasting-data-labs
   label:
-    en_US: iOS App Store Reviews & Pain-Point Analyzer
+    en_US: App Store & Google Play Reviews & Regression Analyzer
 description:
   human:
-    en_US: Search iOS App Store apps, fetch multi-country reviews across 175+ storefronts, and extract 5-star histograms and structured bug/churn pain points.
-  llm: Search Apple iOS App Store apps, pull multi-country user reviews enriched with sentiment and urgency scores, or generate structured pain-point teardown reports with exact 5-star histograms and post-update regression alerts.
+    en_US: Search Apple App Store (iOS) and Google Play Store (Android) apps, run multi-country review sweeps across 175+ storefronts, and extract exact 5-star histograms, pain-point themes, and version-regression alerts.
+  llm: Search Apple App Store and/or Google Play apps (platform='apple', 'google_play', or 'both'), pull deduplicated multi-country user reviews enriched with sentiment and urgency scores, or generate structured pain-point teardown reports with exact 5-star histograms and post-update version-regression alerts.
 parameters:
   - name: action
     type: select
@@ -15,19 +15,19 @@ parameters:
     label:
       en_US: Action
     human_description:
-      en_US: Operation to run against the iOS App Store Reviews service.
-    llm_description: "Choose one: 'search' (find iOS App Store IDs & metadata), 'reviews' (fetch enriched multi-country reviews), 'pain_points' (extract 5-star histograms, bug clusters, and churn alerts), or 'batch_sync' (synchronous Apify dataset run)."
+      en_US: Operation to run against the dual-platform App Store & Google Play Reviews service.
+    llm_description: "Choose one: 'search' (find Apple App Store and/or Google Play app IDs & metadata), 'reviews' (fetch deduplicated multi-country reviews with star/keyword filters), 'pain_points' (extract 5-star histograms, 12 pain-point themes, churn alerts, and version-regression alerts), or 'batch_sync' (synchronous Apify dataset run)."
     form: llm
     options:
       - value: search
         label:
-          en_US: Search iOS Apps
+          en_US: Search Apple & Google Play Apps
       - value: reviews
         label:
           en_US: Fetch Enriched Multi-Country Reviews
       - value: pain_points
         label:
-          en_US: Extract Pain Points & 5-Star Histogram
+          en_US: Pain Points, 5-Star Histogram & Version Regressions
       - value: batch_sync
         label:
           en_US: Apify Batch Sync Dataset Run
@@ -37,18 +37,38 @@ parameters:
     label:
       en_US: Search Term or App IDs
     human_description:
-      en_US: Search term (for search action, e.g. Notion) OR comma-separated App Store IDs, URLs, bundle IDs, or names (e.g. 1232780281,6448311069).
-    llm_description: App search keyword when action='search', or comma-separated App Store IDs / apps.apple.com URLs / bundle IDs / app names for reviews, pain_points, or batch_sync.
+      en_US: Search term (for search, e.g. Notion) OR comma-separated Apple numeric IDs, Google Play package IDs, store URLs, or prefixed IDs (e.g. 1232780281,com.openai.chatgpt or apple:1232780281,play:com.whatsapp).
+    llm_description: App search keyword when action='search', or comma-separated Apple App Store IDs, Google Play package IDs (e.g. com.openai.chatgpt), store URLs, or app names for reviews, pain_points, or batch_sync.
     form: llm
+  - name: platform
+    type: select
+    required: false
+    default: both
+    label:
+      en_US: App Store Platform
+    human_description:
+      en_US: Choose Apple App Store (iOS), Google Play Store (Android), or Both (auto-detects mixed IDs for reviews/pain_points and searches both stores for search).
+    llm_description: "Target store platform: 'both' (default — searches both Apple & Google Play on action='search' and auto-routes mixed Apple IDs + Google Play package IDs on reviews/pain_points/batch_sync), 'apple' (iOS only), or 'google_play' (Android only)."
+    form: llm
+    options:
+      - value: both
+        label:
+          en_US: Both (Apple App Store + Google Play)
+      - value: apple
+        label:
+          en_US: Apple App Store (iOS)
+      - value: google_play
+        label:
+          en_US: Google Play Store (Android)
   - name: countries
     type: string
     required: false
-    default: us
+    default: us,gb
     label:
-      en_US: Storefront Countries
+      en_US: Storefront Countries (Multi-Country Sweep)
     human_description:
-      en_US: Comma-separated ISO-2 Apple storefront codes (e.g. us,gb,jp,de).
-    llm_description: Comma-separated two-letter Apple storefront country codes (default 'us').
+      en_US: Comma-separated ISO-2 storefront country codes for multi-country deduplicated sweeps (e.g. us,gb,ca,de,jp).
+    llm_description: Comma-separated two-letter ISO-2 storefront country codes (default 'us,gb'). Multi-country sweeps break single-storefront review caps cleanly.
     form: llm
   - name: sort_by
     type: select
@@ -57,22 +77,51 @@ parameters:
     label:
       en_US: Sort Order
     human_description:
-      en_US: Native App Store review sort order.
+      en_US: Native store review sort order (mostRecent surfaces latest version regressions; mostCritical surfaces 1-2 star pain points).
     llm_description: Review sort order (mostRecent, mostHelpful, mostCritical, mostFavorable).
     form: llm
     options:
       - value: mostRecent
         label:
-          en_US: Most Recent
+          en_US: Most Recent (Version Regressions)
       - value: mostHelpful
         label:
           en_US: Most Helpful
       - value: mostCritical
         label:
-          en_US: Most Critical
+          en_US: Most Critical (1-2 Star Pain Points)
       - value: mostFavorable
         label:
           en_US: Most Favorable
+  - name: min_rating
+    type: number
+    required: false
+    default: 1
+    label:
+      en_US: Minimum Star Rating
+    human_description:
+      en_US: Optional minimum star rating filter (1-5) for reviews and batch_sync.
+    llm_description: Minimum star rating to include (1-5, default 1).
+    form: llm
+  - name: max_rating
+    type: number
+    required: false
+    default: 5
+    label:
+      en_US: Maximum Star Rating
+    human_description:
+      en_US: Optional maximum star rating filter (1-5; set to 3 to focus on negative/churn reviews).
+    llm_description: Maximum star rating to include (1-5, default 5). Set to 3 to focus purely on negative/neutral pain points.
+    form: llm
+  - name: keyword
+    type: string
+    required: false
+    label:
+      en_US: Keyword Filter
+    human_description:
+      en_US: Optional case-insensitive keyword filter for review titles, bodies, or pain-point tags (e.g. crash, login, subscription).
+    llm_description: Optional keyword filter applied on reviews or batch_sync.
+    form: llm
   - name: limit
     type: number
     required: false
@@ -81,7 +130,7 @@ parameters:
       en_US: Sample Size / Limit
     human_description:
       en_US: Max apps (search), max reviews per storefront (reviews), or sample size per country (pain_points).
-    llm_description: Max apps or review sample size (default 30).
+    llm_description: Max apps or review sample size per storefront (1-200, default 30).
     form: llm
 extra:
   python:

@@ -2,11 +2,11 @@ identity:
   name: website_contact_schema
   author: everlasting-data-labs
   label:
-    en_US: Website Contact Info, Socials & Schema.org JSON-LD
+    en_US: Website Contacts, Cloudflare Decoder, /llms.txt & JSON-LD
 description:
   human:
-    en_US: Extract role-classified public business emails, phones, canonical social profiles, Schema.org JSON-LD entities, OpenGraph metadata, and B2B CTA links.
-  llm: Crawl public business websites (homepage + /contact, /about, /team, /legal subpages with SSRF and robots.txt guards) to extract role-classified business emails, public phones, canonical social links, flattened Schema.org JSON-LD entities, OpenGraph metadata, and B2B CTAs.
+    en_US: Crawl business websites (homepage + priority depth-1 /contact, /about, /imprint, /legal) with Cloudflare email XOR decoding, anti-junk role classification, /llms.txt extraction, flat CRM fields, and Schema.org JSON-LD.
+  llm: Extract public business emails (including native Cloudflare data-cfemail XOR decoding and anti-junk role classification), flat CRM-ready columns, public phones, canonical social profiles, /llms.txt AI-readiness manifest, flattened Schema.org JSON-LD entities, OpenGraph metadata, and B2B CTA links using priority depth-1 crawling (/contact, /about, /team, /imprint, /legal) with SSRF and robots.txt guards.
 parameters:
   - name: action
     type: select
@@ -15,13 +15,13 @@ parameters:
     label:
       en_US: Action
     human_description:
-      en_US: Operation to run against the Website Contact & Schema.org JSON-LD service.
-    llm_description: "Choose one: 'contacts' (extract role-classified business emails, phones, socials, Schema.org & CTAs from one site), 'schema' (fast Schema.org JSON-LD & OpenGraph extraction from a single URL), 'enrich' (concurrently enrich up to 15 websites via Standby GET /api/enrich), or 'batch_sync' (synchronous Apify dataset run)."
+      en_US: Operation to run against the Website Contacts, /llms.txt & Schema.org JSON-LD service.
+    llm_description: "Choose one: 'contacts' (priority depth-1 crawl for Cloudflare-decoded emails, phones, socials, /llms.txt, flat CRM fields & Schema.org from one site), 'schema' (fast Schema.org JSON-LD & OpenGraph extraction from a single URL), 'enrich' (concurrently enrich up to 15 websites via Standby GET /api/enrich), or 'batch_sync' (synchronous Apify dataset run)."
     form: llm
     options:
       - value: contacts
         label:
-          en_US: Extract Website Contacts, Socials & CTAs
+          en_US: Extract Contacts, Cloudflare Emails, /llms.txt & CRM Fields
       - value: schema
         label:
           en_US: Extract Schema.org JSON-LD & OpenGraph
@@ -43,12 +43,42 @@ parameters:
   - name: max_subpages
     type: number
     required: false
-    default: 2
+    default: 3
     label:
-      en_US: Max Depth-1 Subpages
+      en_US: Max Priority Depth-1 Subpages
     human_description:
-      en_US: Depth-1 /contact, /about, /team, /legal subpages to crawl per domain (0-6).
-    llm_description: Max depth-1 contact/about/legal subpages crawled per domain (0-6, default 2).
+      en_US: Priority depth-1 /contact, /about, /team, /imprint, /impressum, /legal subpages to crawl per domain (0-14, default 3).
+    llm_description: Max priority depth-1 subpages (/contact, /about, /imprint, /legal) crawled per domain (0-14, default 3 = 4 pages total including homepage).
+    form: llm
+  - name: check_llms_txt
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Extract /llms.txt Manifest
+    human_description:
+      en_US: Probe and detect /llms.txt AI-readiness manifest on each target origin (always active on Standby; configurable on batch_sync).
+    llm_description: Set true (default) to probe /llms.txt AI-readiness manifest on each target domain.
+    form: llm
+  - name: include_raw_jsonld
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include Full Parsed JSON-LD
+    human_description:
+      en_US: Include full parsed Schema.org JSON-LD objects alongside flat CRM fields in batch_sync output.
+    llm_description: Set true to include raw parsed Schema.org JSON-LD entities in addition to flat CRM fields (applies to batch_sync).
+    form: llm
+  - name: respect_robots_txt
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Respect robots.txt
+    human_description:
+      en_US: Check each domain's robots.txt before crawling depth-1 subpages (applies to batch_sync).
+    llm_description: Set true (default) to enforce domain robots.txt rules during depth-1 crawl.
     form: llm
 extra:
   python:

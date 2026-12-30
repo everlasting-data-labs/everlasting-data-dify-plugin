@@ -4,7 +4,7 @@ identity:
   label:
     en_US: Live Web & Market Intelligence Suite
   description:
-    en_US: Five real-time pure-HTTP intelligence tools (website contacts & Schema.org JSON-LD, iOS App Store reviews & pain points, domain tech-stack/RDAP/DNS/SSL, PDF to LLM Markdown & tables, and ATS hiring intent) hosted on Apify.
+    en_US: "Five real-time pure-HTTP intelligence tools hosted on Apify: dual Apple App Store & Google Play reviews with version-regression alerts, depth-1 website contacts + Cloudflare email decoding + /llms.txt + JSON-LD, 252-rule domain tech-stack/RDAP/AI-crawler/A-F security audits, 2-column PDF to Markdown/tables & semantic RAG chunks, and 6-engine ATS hiring intent."
   icon: icon.svg
   icon_dark: icon-dark.svg
   tags:

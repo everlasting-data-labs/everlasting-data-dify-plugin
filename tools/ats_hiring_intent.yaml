@@ -2,11 +2,11 @@ identity:
   name: ats_hiring_intent
   author: everlasting-data-labs
   label:
-    en_US: ATS Jobs & Hiring Intent
+    en_US: ATS Jobs & B2B Hiring Intent (6 ATS Engines)
 description:
   human:
-    en_US: Query live Greenhouse, Lever, and Ashby career boards, auto-detect company ATS platforms, and compute B2B hiring-velocity signals (0-100).
-  llm: Fetch live job postings across Greenhouse, Lever, and Ashby, auto-detect which ATS a company uses, or compute B2B hiring-velocity scores (0-100), hiring surge flags, remote ratios, and tech stack demand. Supports fast Standby REST actions and synchronous Apify Batch runs.
+    en_US: Query live Greenhouse, Ashby, Lever, SmartRecruiters, Workable, and Recruitee career boards, auto-detect company ATS platforms, and compute B2B hiring-velocity scores (0-100), AI/Enterprise/Security intent flags, and salary signals.
+  llm: Fetch live job postings across 6 pure-HTTP ATS engines (Greenhouse, Ashby, Lever, SmartRecruiters, Workable, Recruitee), auto-detect which ATS a company uses, or compute B2B hiring-velocity scores (0-100), surge flags, AI/Enterprise/Security/DataInfra/Executive hiring-intent flags, remote ratios, and salary medians. Supports Standby REST and synchronous Apify Batch runs.
 parameters:
   - name: action
     type: select
@@ -15,22 +15,22 @@ parameters:
     label:
       en_US: Action
     human_description:
-      en_US: Operation to run against the ATS Hiring Intent service.
-    llm_description: "Choose one: 'search_jobs' (search live job openings), 'hiring_signals' (compute company hiring velocity 0-100 & surge signals), 'detect_ats' (auto-detect Greenhouse/Ashby/Lever boards from domains/slugs), 'curated' (list 26 built-in curated tech boards), or 'batch_sync' (synchronous Apify dataset run)."
+      en_US: Operation to run against the 6-engine ATS Hiring Intent service.
+    llm_description: "Choose one: 'search_jobs' (search live jobs across 6 ATS engines with keyword, location & freshness filters), 'hiring_signals' (compute company hiring velocity 0-100, surge flags, AI/Enterprise/Security intent flags & salary medians), 'detect_ats' (auto-detect Greenhouse/Ashby/Lever/SmartRecruiters/Workable/Recruitee boards from domains/slugs), 'curated' (list 35 verified curated boards across all 6 ATS engines), or 'batch_sync' (synchronous Apify dataset run)."
     form: llm
     options:
       - value: search_jobs
         label:
-          en_US: Search Live ATS Jobs
+          en_US: Search Live ATS Jobs (6 Engines)
       - value: hiring_signals
         label:
-          en_US: Company Hiring-Intent Signals
+          en_US: B2B Hiring-Intent Flags & Salary Signals
       - value: detect_ats
         label:
-          en_US: Auto-Detect Company ATS
+          en_US: Auto-Detect Company ATS (6 Engines)
       - value: curated
         label:
-          en_US: List Curated ATS Boards
+          en_US: List Curated ATS Boards (35 Companies)
       - value: batch_sync
         label:
           en_US: Apify Batch Sync Dataset Run
@@ -40,8 +40,8 @@ parameters:
     label:
       en_US: Companies / ATS Boards
     human_description:
-      en_US: Comma-separated ATS boards or domains (e.g. greenhouse:vercel,ashby:linear,lever:outreach,stripe.com).
-    llm_description: Comma-separated ATS boards, career URLs, company slugs, or domains (e.g. 'greenhouse:vercel,ashby:linear,stripe.com'). Required for hiring_signals and detect_ats.
+      en_US: Comma-separated ATS boards or domains across all 6 engines (e.g. greenhouse:vercel,ashby:linear,lever:outreach,smartrecruiters:Wise,workable:huggingface,recruitee:bunq,stripe.com).
+    llm_description: Comma-separated ATS boards (greenhouse:, ashby:, lever:, smartrecruiters:, workable:, recruitee:), career URLs, company slugs, or domains. Required for detect_ats and hiring_signals (unless preset is set).
     form: llm
   - name: preset
     type: select
@@ -50,8 +50,8 @@ parameters:
     label:
       en_US: Curated Preset
     human_description:
-      en_US: Optional curated pack of live-verified high-growth tech boards.
-    llm_description: "Optional built-in board preset: none, ai_leaders, dev_tools, fintech, or all_curated."
+      en_US: Optional curated pack of 35 live-verified high-growth tech, AI, fintech, and enterprise boards across all 6 ATS engines.
+    llm_description: "Optional built-in board preset: none, ai_leaders, dev_tools, fintech, enterprise, or all_curated (35 companies across 6 ATS engines)."
     form: llm
     options:
       - value: none
@@ -66,17 +66,71 @@ parameters:
       - value: fintech
         label:
           en_US: Fintech
+      - value: enterprise
+        label:
+          en_US: Global Enterprise & SaaS
       - value: all_curated
         label:
-          en_US: All Curated (26 Companies)
+          en_US: All Curated (35 Companies / 6 ATS)
+  - name: ats_filter
+    type: select
+    required: false
+    default: all
+    label:
+      en_US: ATS Engine Filter (Curated)
+    human_description:
+      en_US: Filter curated boards by ATS engine (greenhouse, ashby, lever, smartrecruiters, workable, recruitee) when action='curated'.
+    llm_description: "Optional ATS platform filter for action='curated': all, greenhouse, ashby, lever, smartrecruiters, workable, or recruitee."
+    form: llm
+    options:
+      - value: all
+        label:
+          en_US: All 6 ATS Engines
+      - value: greenhouse
+        label:
+          en_US: Greenhouse
+      - value: ashby
+        label:
+          en_US: Ashby
+      - value: lever
+        label:
+          en_US: Lever
+      - value: smartrecruiters
+        label:
+          en_US: SmartRecruiters
+      - value: workable
+        label:
+          en_US: Workable
+      - value: recruitee
+        label:
+          en_US: Recruitee
   - name: keyword
     type: string
     required: false
     label:
       en_US: Keyword Filter
     human_description:
-      en_US: Optional keyword filter for job titles/descriptions (e.g. engineer, ai, revops).
+      en_US: Optional keyword filter for job titles/descriptions/tech stack (e.g. engineer, ai, security, revops).
     llm_description: Optional case-insensitive keyword filter for search_jobs or batch_sync.
+    form: llm
+  - name: location_contains
+    type: string
+    required: false
+    label:
+      en_US: Location Filter
+    human_description:
+      en_US: Optional case-insensitive substring filter on normalized location/country (e.g. United States, San Francisco, Europe, Remote).
+    llm_description: Optional substring filter on job location/country for search_jobs or batch_sync.
+    form: llm
+  - name: posted_within_days
+    type: number
+    required: false
+    default: 0
+    label:
+      en_US: Posted Within Last N Days
+    human_description:
+      en_US: "Optional freshness filter: keep only jobs posted/updated within the last N days (0-365; 0 = no date filter)."
+    llm_description: Optional freshness filter in days (0-365; 0 disables date filtering) for search_jobs or batch_sync.
     form: llm
   - name: remote_only
     type: boolean
@@ -85,7 +139,7 @@ parameters:
     label:
       en_US: Remote Only
     human_description:
-      en_US: Return only remote roles.
+      en_US: Return only remote or remote-friendly roles.
     llm_description: Set true to return only remote positions.
     form: llm
   - name: limit

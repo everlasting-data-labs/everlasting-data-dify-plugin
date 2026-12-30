@@ -90,7 +90,7 @@ class ApifyIntelligenceClient:
         headers = {
             "Authorization": f"Bearer {self._token}",
             "Accept": "application/json",
-            "User-Agent": "dify-plugin-everlasting-data-mcp-suite/0.1.0",
+            "User-Agent": "dify-plugin-everlasting-data-mcp-suite/0.2.0",
         }
         if json_body:
             headers["Content-Type"] = "application/json"

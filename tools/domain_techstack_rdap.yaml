@@ -2,11 +2,11 @@ identity:
   name: domain_techstack_rdap
   author: everlasting-data-labs
   label:
-    en_US: Domain Tech-Stack, RDAP, DNS & SSL Intelligence
+    en_US: Domain Tech-Stack (252 Rules), RDAP, AI-Crawler & Security Grades
 description:
   human:
-    en_US: Enrich domains with 80+ web technology fingerprints, authoritative IANA RDAP registration/age (1,205+ TLDs), DNS/MX/SPF/DMARC/SaaS TXT, and live TLS/SSL audits.
-  llm: Inspect single or multiple domains for technographics (WordPress, Shopify, Next.js, Cloudflare, Stripe, HubSpot), authoritative IANA RDAP registrar & age, DNS email security (SPF/DMARC/MX/SaaS TXT tokens), and live TLS certificate health.
+    en_US: Enrich domains with 252 tech-stack & SaaS fingerprints, RFC 9309 AI-crawler (GPTBot/ClaudeBot/PerplexityBot) + /llms.txt readiness, A-F Email/HTTP Security grades, authoritative IANA RDAP (1,205+ TLDs), DNS, and live TLS audits.
+  llm: Run a 5-layer pure-HTTP domain intelligence audit returning 252 web technology & SaaS fingerprints, RFC 9309 AI-crawler /robots.txt policies (GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot, Google-Extended) plus /llms.txt detection and AI readiness grade, deterministic A-F Email Security (SPF/DMARC) & HTTP Security Header grades, authoritative IANA RDAP registration/age, DNS/MX/SaaS TXT tokens, and live TLS certificate health.
 parameters:
   - name: action
     type: select
@@ -15,13 +15,13 @@ parameters:
     label:
       en_US: Action
     human_description:
-      en_US: Operation to run against the Domain Tech-Stack & RDAP service.
-    llm_description: "Choose one: 'analyze' (deep 4-layer audit of a single domain), 'rdap' (fast authoritative RDAP + DNS for up to 20 domains without HTML fetch), 'enrich' (concurrent batch enrichment of up to 25 domains), or 'batch_sync' (synchronous Apify dataset run)."
+      en_US: Operation to run against the Domain Tech-Stack, AI-Crawler & RDAP service.
+    llm_description: "Choose one: 'analyze' (deep 5-layer audit of a single domain including 252 tech fingerprints, AI-crawler readiness, A-F security grades, RDAP, DNS & TLS), 'rdap' (fast authoritative RDAP + DNS for up to 20 domains without HTML fetch), 'enrich' (concurrent batch enrichment of up to 25 domains), or 'batch_sync' (synchronous Apify dataset run)."
     form: llm
     options:
       - value: analyze
         label:
-          en_US: Analyze Single Domain (4 Layers)
+          en_US: Analyze Single Domain (5 Layers + AI-Crawler & A-F Grades)
       - value: rdap
         label:
           en_US: Fast Authoritative RDAP + DNS Lookup
@@ -47,7 +47,7 @@ parameters:
     label:
       en_US: Include RDAP
     human_description:
-      en_US: Include authoritative IANA RDAP registration & age lookup.
+      en_US: Include authoritative IANA RDAP registration, registrar & domain age lookup (1,205+ TLDs).
     llm_description: Set true to include authoritative RDAP lookup.
     form: llm
   - name: include_dns
@@ -55,10 +55,10 @@ parameters:
     required: false
     default: true
     label:
-      en_US: Include DNS & Email Security
+      en_US: Include DNS & A-F Email Security Grade
     human_description:
-      en_US: Include MX, NS, SPF, DMARC, and SaaS TXT records.
-    llm_description: Set true to include DNS & SPF/DMARC resolution.
+      en_US: Include MX, NS, SPF, DMARC (A-F email security grade), and 52 SaaS TXT verification tokens.
+    llm_description: Set true to include DNS, SPF/DMARC A-F email security grade, and SaaS TXT tokens.
     form: llm
   - name: include_tls
     type: boolean
@@ -67,8 +67,28 @@ parameters:
     label:
       en_US: Include TLS/SSL Audit
     human_description:
-      en_US: Include live port-443 TLS certificate inspection.
+      en_US: Include live port-443 TLS certificate protocol, issuer, expiry & SAN inspection.
     llm_description: Set true to include live TLS/SSL certificate audit.
+    form: llm
+  - name: include_http_techstack
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include 252 Tech-Stack & A-F HTTP Security Grade
+    human_description:
+      en_US: Include pure-HTTP tech-stack fingerprinting and deterministic A-F HTTP security headers grade (HSTS, CSP, X-Frame-Options, etc.).
+    llm_description: Set true (default) to include HTTP tech-stack fingerprinting and A-F HTTP security header grade.
+    form: llm
+  - name: include_ai_readiness
+    type: boolean
+    required: false
+    default: true
+    label:
+      en_US: Include AI-Crawler (/robots.txt) & /llms.txt Audit
+    human_description:
+      en_US: Check RFC 9309 /robots.txt policies for GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot & Google-Extended plus /llms.txt presence and AI readiness grade (A-F).
+    llm_description: Set true (default) to inspect RFC 9309 AI-crawler policies (GPTBot/ClaudeBot/PerplexityBot) and /llms.txt readiness.
     form: llm
 extra:
   python:

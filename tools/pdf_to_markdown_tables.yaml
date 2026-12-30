@@ -2,11 +2,11 @@ identity:
   name: pdf_to_markdown_tables
   author: everlasting-data-labs
   label:
-    en_US: PDF to LLM Markdown, Tables & RAG Chunks
+    en_US: PDF to LLM Markdown, Tables, Citations & Semantic RAG Chunks
 description:
   human:
-    en_US: Convert public PDF URLs into clean layout-aware LLM Markdown, structured tables (JSON/Markdown/CSV), inferred headings, and overlapping RAG chunks.
-  llm: Download and convert one or more public HTTP/HTTPS PDF URLs into clean LLM-ready Markdown, structured tables (headers, row objects, Markdown, CSV), document metadata, and RAG chunks using pure Node.js with SSRF protection.
+    en_US: Convert public PDF URLs with 2-column academic/financial layout de-interleaving into LLM Markdown, structured tables (JSON/Markdown/CSV), citations/DOIs, and token-aware semantic ragChunks[].
+  llm: Download and convert one or more public HTTP/HTTPS PDF URLs (academic papers, financial filings, invoices, manuals) with 2-column layout de-interleaving, extracted citations/DOIs and key-value pairs, structured tables (headers, row objects, Markdown, CSV), repeating header/footer stripping, and token-aware semantic ragChunks[] (with sectionHeading, pageStart/pageEnd, estimatedTokens, and hasTable flags).
 parameters:
   - name: action
     type: select
@@ -15,13 +15,13 @@ parameters:
     label:
       en_US: Action
     human_description:
-      en_US: Operation to run against the PDF to Markdown & Tables service.
-    llm_description: "Choose one: 'convert' (convert one public PDF URL into Markdown, tables & RAG chunks), 'tables' (extract structured tables only), 'batch' (convert up to 10 PDF URLs concurrently via Standby POST /api/batch), or 'batch_sync' (synchronous Apify dataset run)."
+      en_US: Operation to run against the PDF to Markdown, Tables & Semantic RAG service.
+    llm_description: "Choose one: 'convert' (convert one public PDF URL with 2-column de-interleaving into Markdown, tables, citations/DOIs & token-aware ragChunks[]), 'tables' (extract structured tables only), 'batch' (convert up to 10 PDF URLs concurrently via Standby POST /api/batch), or 'batch_sync' (synchronous Apify dataset run)."
     form: llm
     options:
       - value: convert
         label:
-          en_US: Convert PDF URL to Markdown & RAG Chunks
+          en_US: Convert PDF to Markdown, Citations & Semantic RAG Chunks
       - value: tables
         label:
           en_US: Extract Structured PDF Tables
@@ -65,10 +65,30 @@ parameters:
     required: false
     default: true
     label:
-      en_US: Generate RAG Chunks
+      en_US: Generate Semantic RAG Chunks
     human_description:
-      en_US: Split Markdown into overlapping RAG chunks with heading breadcrumbs.
-    llm_description: Set true to return overlapping RAG chunks.
+      en_US: Split Markdown along heading/paragraph boundaries into token-aware semantic ragChunks[] with sectionHeading, pageStart/pageEnd, estimatedTokens & hasTable.
+    llm_description: Set true (default) to return token-aware semantic ragChunks[] ready for vector indexing or Dify Knowledge Pipelines.
+    form: llm
+  - name: chunk_size_tokens
+    type: number
+    required: false
+    default: 512
+    label:
+      en_US: RAG Chunk Size (Tokens)
+    human_description:
+      en_US: Target maximum token count per semantic RAG chunk (100-4000, default 512).
+    llm_description: Target max tokens per semantic RAG chunk (100-4000, default 512).
+    form: llm
+  - name: chunk_overlap_tokens
+    type: number
+    required: false
+    default: 64
+    label:
+      en_US: RAG Chunk Overlap (Tokens)
+    human_description:
+      en_US: Token overlap preserved between consecutive semantic RAG chunks (0-500, default 64).
+    llm_description: Token overlap between consecutive semantic RAG chunks (0-500, default 64).
     form: llm
 extra:
   python:

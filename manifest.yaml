@@ -1,11 +1,11 @@
-version: 0.1.0
+version: 0.2.0
 type: plugin
 author: everlasting-data-labs
 name: everlasting_data_mcp_suite
 label:
   en_US: Live Web & Market Intelligence Suite
 description:
-  en_US: "Real-time pure-HTTP intelligence tools powered by Apify Standby & Batch APIs: website contacts & Schema.org JSON-LD, iOS App Store reviews & pain-point histograms, domain tech-stack/RDAP/DNS/SSL audits, PDF to LLM Markdown & tables, and ATS hiring intent (Greenhouse/Lever/Ashby)."
+  en_US: "Real-time pure-HTTP intelligence tools powered by Apify Standby & Batch APIs: dual Apple App Store & Google Play reviews with version-regression alerts, depth-1 website contacts & Cloudflare email decoding + /llms.txt + JSON-LD, 252-rule domain tech-stack/RDAP/AI-crawler/A-F security audits, 2-column PDF to Markdown/tables & token-aware RAG chunks, and 6-engine ATS hiring intent (Greenhouse/Ashby/Lever/SmartRecruiters/Workable/Recruitee)."
 icon: icon.svg
 icon_dark: icon-dark.svg
 privacy: PRIVACY.md
