@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Unit & Marketplace-CI compliance tests for the everlasting_data_mcp_suite Dify plugin (v0.2.0).
+Unit & Marketplace-CI compliance tests for the everlasting_data_mcp_suite Dify plugin (v0.2.1).
 Mocks all outbound HTTP calls cleanly (zero live network required) and stubs dify_plugin
 runtime classes so the real provider, client, and all 5 tool modules execute directly.
 """
@@ -113,7 +113,7 @@ class TestDifyPluginRuntime(unittest.TestCase):
         self.assertEqual(call["method"], "GET")
         self.assertEqual(call["url"], "https://api.apify.com/v2/users/me")
         self.assertEqual(call["headers"]["Authorization"], "Bearer test_dummy_token_000")
-        self.assertEqual(call["headers"]["User-Agent"], "dify-plugin-everlasting-data-mcp-suite/0.2.0")
+        self.assertEqual(call["headers"]["User-Agent"], "dify-plugin-everlasting-data-mcp-suite/0.2.1")
 
     @patch("requests.Session.request")
     def test_provider_credential_validation_fallback_standby_health(self, mock_req: MagicMock) -> None:
@@ -396,11 +396,13 @@ class TestDifyPluginRuntime(unittest.TestCase):
 class TestDifyMarketplaceCiCompliance(unittest.TestCase):
     """Mirrors langgenius/dify-marketplace-toolkit blocking CI checks."""
 
-    def test_manifest_required_fields_version_020_and_consistent_tags(self) -> None:
+    def test_manifest_required_fields_version_021_and_consistent_tags(self) -> None:
         manifest = yaml.safe_load((PLUGIN_ROOT / "manifest.yaml").read_text(encoding="utf-8"))
         for key in ("author", "name", "version", "type", "icon", "plugins", "privacy", "repo", "contact"):
             self.assertTrue(manifest.get(key), f"manifest.yaml missing {key}")
-        self.assertEqual(manifest["version"], "0.2.0")
+        self.assertEqual(manifest["version"], "0.2.1")
+        self.assertIn("$5/mo", manifest["description"]["en_US"])
+        self.assertIn("no credit card", manifest["description"]["en_US"].lower())
         self.assertEqual(sorted(manifest["tags"]), ["business", "productivity", "utilities"])
         self.assertEqual(manifest["meta"]["runner"]["language"], "python")
         self.assertEqual(manifest["meta"]["runner"]["version"], "3.12")
@@ -440,8 +442,15 @@ class TestDifyMarketplaceCiCompliance(unittest.TestCase):
 
     def test_readme_and_privacy_keywords_and_zero_prohibited_signals(self) -> None:
         readme = (PLUGIN_ROOT / "README.md").read_text(encoding="utf-8").lower()
-        for kw in ("setup", "usage", "api token", "connection", "https://github.com/"):
+        for kw in ("setup", "usage", "api token", "connection", "https://github.com/", "$5/mo", "no credit card"):
             self.assertIn(kw, readme)
+
+        provider_yaml = yaml.safe_load((PLUGIN_ROOT / "provider/everlasting_data_mcp_suite.yaml").read_text(encoding="utf-8"))
+        cred = provider_yaml["credentials_for_provider"]["apify_api_token"]
+        self.assertEqual(cred["url"], "https://console.apify.com/settings/integrations")
+        self.assertIn("$5/mo", cred["help"]["en_US"])
+        self.assertIn("no credit card", cred["help"]["en_US"].lower())
+        self.assertNotIn("bills directly", cred["help"]["en_US"].lower())
 
         privacy = (PLUGIN_ROOT / "PRIVACY.md").read_text(encoding="utf-8").lower()
         self.assertNotIn("please fill in the privacy policy", privacy)
@@ -468,6 +477,74 @@ class TestDifyMarketplaceCiCompliance(unittest.TestCase):
             text = path.read_text(encoding="utf-8", errors="ignore")
             for pat in prohibited:
                 self.assertIsNone(re.search(pat, text, re.I), f"Prohibited pattern '{pat}' in {path}")
+
+    def test_workflow_dsl_templates_valid_and_cover_all_five_tools(self) -> None:
+        workflows_dir = PLUGIN_ROOT / "workflows"
+        expected_files = [
+            "b2b-hiring-intent-qualifier.yml",
+            "appstore-gplay-regression-monitor.yml",
+            "pdf-to-rag-markdown-pipeline.yml",
+        ]
+        # Build lookup of valid tool names -> parameter names from tools/*.yaml
+        provider_yaml = yaml.safe_load((PLUGIN_ROOT / "provider/everlasting_data_mcp_suite.yaml").read_text(encoding="utf-8"))
+        tool_schemas: dict[str, set[str]] = {}
+        for tool_rel in provider_yaml["tools"]:
+            ty = yaml.safe_load((PLUGIN_ROOT / tool_rel).read_text(encoding="utf-8"))
+            tool_schemas[ty["identity"]["name"]] = {p["name"] for p in ty.get("parameters", [])}
+
+        covered_tools: set[str] = set()
+        expected_provider_id = "everlasting-data-labs/everlasting_data_mcp_suite/everlasting_data_mcp_suite"
+        expected_plugin_id = "everlasting-data-labs/everlasting_data_mcp_suite"
+
+        for fname in expected_files:
+            wf_path = workflows_dir / fname
+            self.assertTrue(wf_path.is_file(), f"Missing workflow DSL template: {wf_path}")
+            dsl = yaml.safe_load(wf_path.read_text(encoding="utf-8"))
+            self.assertEqual(dsl.get("kind"), "app")
+            self.assertIsInstance(dsl.get("version"), str)
+            self.assertEqual(dsl["version"], "0.1.5")
+            self.assertEqual(dsl.get("app", {}).get("mode"), "workflow")
+            self.assertIsInstance(dsl.get("dependencies"), list)
+
+            graph = dsl["workflow"]["graph"]
+            nodes = graph["nodes"]
+            edges = graph["edges"]
+            nodes_by_id = {n["id"]: n for n in nodes}
+            self.assertEqual(len(nodes_by_id), len(nodes), f"Duplicate node IDs in {fname}")
+
+            node_types = {n["data"]["type"] for n in nodes}
+            self.assertTrue({"start", "tool", "template-transform", "end"}.issubset(node_types))
+
+            for edge in edges:
+                self.assertIn(edge["source"], nodes_by_id, f"Edge source missing in {fname}")
+                self.assertIn(edge["target"], nodes_by_id, f"Edge target missing in {fname}")
+
+            for node in nodes:
+                data = node["data"]
+                ntype = data["type"]
+                if ntype == "tool":
+                    self.assertEqual(data["provider_id"], expected_provider_id)
+                    self.assertEqual(data["provider_name"], expected_provider_id)
+                    self.assertEqual(data["provider_type"], "builtin")
+                    self.assertEqual(data["plugin_id"], expected_plugin_id)
+                    tname = data["tool_name"]
+                    self.assertIn(tname, tool_schemas, f"Unknown tool '{tname}' in {fname}")
+                    covered_tools.add(tname)
+                    for pname, pval in data["tool_parameters"].items():
+                        self.assertIn(pname, tool_schemas[tname], f"Unknown param '{pname}' for '{tname}' in {fname}")
+                        self.assertIn(pval["type"], {"constant", "mixed", "variable"})
+                        if pval["type"] == "variable":
+                            self.assertIsInstance(pval["value"], list)
+                            self.assertIn(pval["value"][0], nodes_by_id)
+                elif ntype == "template-transform":
+                    for var in data.get("variables", []):
+                        self.assertIn(var["value_selector"][0], nodes_by_id)
+                elif ntype == "end":
+                    self.assertTrue(data.get("outputs"))
+                    for out in data["outputs"]:
+                        self.assertIn(out["value_selector"][0], nodes_by_id)
+
+        self.assertEqual(covered_tools, set(tool_schemas.keys()), "All 5 tools must be covered by the 3 workflow templates")
 
 
 if __name__ == "__main__":

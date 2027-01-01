@@ -81,7 +81,11 @@ class ApifyIntelligenceClient:
     ) -> None:
         token = (api_token or "").strip()
         if not token:
-            raise ApifyApiError("Missing Apify API token. Configure apify_api_token in plugin credentials.")
+            raise ApifyApiError(
+                "Missing Apify API token. Configure apify_api_token in plugin credentials "
+                "(Free Apify plan includes $5/mo credits, no credit card required: "
+                "https://console.apify.com/settings/integrations)."
+            )
         self._token = token
         self._session = session or requests.Session()
         self._timeout = timeout
@@ -90,7 +94,7 @@ class ApifyIntelligenceClient:
         headers = {
             "Authorization": f"Bearer {self._token}",
             "Accept": "application/json",
-            "User-Agent": "dify-plugin-everlasting-data-mcp-suite/0.2.0",
+            "User-Agent": "dify-plugin-everlasting-data-mcp-suite/0.2.1",
         }
         if json_body:
             headers["Content-Type"] = "application/json"
@@ -119,7 +123,8 @@ class ApifyIntelligenceClient:
 
         if response.status_code in (401, 403):
             raise ApifyApiError(
-                "Apify authentication failed (HTTP 401/403). Verify your apify_api_token at "
+                "Apify authentication failed (HTTP 401/403). Verify or create a free Apify API token "
+                "($5/mo free credits, no credit card required) at "
                 "https://console.apify.com/settings/integrations."
             )
         if response.status_code >= 400:
